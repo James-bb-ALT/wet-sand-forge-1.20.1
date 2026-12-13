@@ -133,4 +133,39 @@ public class WetSandGameTests {
         helper.assertTrue(hasWaterBottle, "Player should receive a water bottle after drying soaked sand");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void testHybridAquaticShorestoneProgression(GameTestHelper helper) {
+        BlockPos waterPos = new BlockPos(1, 2, 1);
+        BlockPos shorePos = new BlockPos(2, 2, 1);
+        BlockPos barnaclePos = new BlockPos(1, 2, 2);
+
+        for (int x = 0; x <= 3; x++) {
+            for (int z = 0; z <= 3; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+        helper.setBlock(new BlockPos(0, 2, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 2, 0), Blocks.STONE);
+
+        helper.setBlock(waterPos, Blocks.WATER);
+        helper.setBlock(shorePos, ModBlocks.MOIST_SHORESTONE.get());
+        helper.setBlock(barnaclePos, ModBlocks.MOIST_BARNACLE_SHORESTONE.get());
+
+        ServerLevel level = helper.getLevel();
+        BlockPos absShore = helper.absolutePos(shorePos);
+        BlockPos absBarnacle = helper.absolutePos(barnaclePos);
+
+        level.getBlockState(absShore).randomTick(level, absShore, level.random);
+        helper.assertBlockPresent(ModBlocks.WET_SHORESTONE.get(), shorePos);
+        level.getBlockState(absShore).randomTick(level, absShore, level.random);
+        helper.assertBlockPresent(ModBlocks.SOAKED_SHORESTONE.get(), shorePos);
+
+        level.getBlockState(absBarnacle).randomTick(level, absBarnacle, level.random);
+        helper.assertBlockPresent(ModBlocks.WET_BARNACLE_SHORESTONE.get(), barnaclePos);
+        level.getBlockState(absBarnacle).randomTick(level, absBarnacle, level.random);
+        helper.assertBlockPresent(ModBlocks.SOAKED_BARNACLE_SHORESTONE.get(), barnaclePos);
+
+        helper.succeed();
+    }
 }

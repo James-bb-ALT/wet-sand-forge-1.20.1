@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "wet-sand:moist_shorestone",
+    "wet-sand:wet_shorestone",
+    "wet-sand:soaked_shorestone",
+    "wet-sand:moist_barnacle_shorestone",
+    "wet-sand:wet_barnacle_shorestone",
+    "wet-sand:soaked_barnacle_shorestone"
+  ]
+}

@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -30,15 +31,50 @@ public interface Wettable {
     TagKey<Block> CAN_GROW_SUGAR_CANE_TAG = TagKey.create(Registries.BLOCK,
             new ResourceLocation(WetSand.RESOURCE_NAMESPACE, "can_grow_sugar_cane"));
 
-    Supplier<BiMap<Block, Block>> HUMIDITY_LEVEL_INCREASES = Suppliers.memoize(() ->
-            ImmutableBiMap.<Block, Block>builder()
-                    .put(Blocks.SAND, ModBlocks.MOIST_SAND.get())
-                    .put(ModBlocks.MOIST_SAND.get(), ModBlocks.WET_SAND.get())
-                    .put(ModBlocks.WET_SAND.get(), ModBlocks.SOAKED_SAND.get())
-                    .put(Blocks.RED_SAND, ModBlocks.MOIST_RED_SAND.get())
-                    .put(ModBlocks.MOIST_RED_SAND.get(), ModBlocks.WET_RED_SAND.get())
-                    .put(ModBlocks.WET_RED_SAND.get(), ModBlocks.SOAKED_RED_SAND.get())
-                    .build());
+    ResourceLocation SHORESTONE_ID = new ResourceLocation("hybrid_aquatic", "shorestone");
+    ResourceLocation BARNACLE_SHORESTONE_ID = new ResourceLocation("hybrid_aquatic", "barnacle_shorestone");
+
+    Supplier<BiMap<Block, Block>> HUMIDITY_LEVEL_INCREASES = Suppliers.memoize(() -> {
+        ImmutableBiMap.Builder<Block, Block> builder = ImmutableBiMap.<Block, Block>builder()
+                .put(Blocks.SAND, ModBlocks.MOIST_SAND.get())
+                .put(ModBlocks.MOIST_SAND.get(), ModBlocks.WET_SAND.get())
+                .put(ModBlocks.WET_SAND.get(), ModBlocks.SOAKED_SAND.get())
+                .put(Blocks.RED_SAND, ModBlocks.MOIST_RED_SAND.get())
+                .put(ModBlocks.MOIST_RED_SAND.get(), ModBlocks.WET_RED_SAND.get())
+                .put(ModBlocks.WET_RED_SAND.get(), ModBlocks.SOAKED_RED_SAND.get());
+
+        addOptionalChain(builder, SHORESTONE_ID,
+                ModBlocks.MOIST_SHORESTONE.get(),
+                ModBlocks.WET_SHORESTONE.get(),
+                ModBlocks.SOAKED_SHORESTONE.get());
+        addOptionalChain(builder, BARNACLE_SHORESTONE_ID,
+                ModBlocks.MOIST_BARNACLE_SHORESTONE.get(),
+                ModBlocks.WET_BARNACLE_SHORESTONE.get(),
+                ModBlocks.SOAKED_BARNACLE_SHORESTONE.get());
+
+        return builder.build();
+    });
+
+    private static void addOptionalChain(ImmutableBiMap.Builder<Block, Block> builder,
+                                         ResourceLocation sourceId,
+                                         Block moist, Block wet, Block soaked) {
+        if (ForgeRegistries.BLOCKS.containsKey(sourceId)) {
+            Block source = ForgeRegistries.BLOCKS.getValue(sourceId);
+            if (source != null && source != Blocks.AIR) {
+                builder.put(source, moist);
+            }
+        }
+        builder.put(moist, wet)
+                .put(wet, soaked);
+    }
+
+    static boolean isUnaffectedWettableBlock(Block block) {
+        if (block == Blocks.SAND || block == Blocks.RED_SAND) {
+            return true;
+        }
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(block);
+        return SHORESTONE_ID.equals(key) || BARNACLE_SHORESTONE_ID.equals(key);
+    }
 
     Supplier<BiMap<Block, Block>> HUMIDITY_LEVEL_DECREASES = Suppliers.memoize(() ->
             HUMIDITY_LEVEL_INCREASES.get().inverse());

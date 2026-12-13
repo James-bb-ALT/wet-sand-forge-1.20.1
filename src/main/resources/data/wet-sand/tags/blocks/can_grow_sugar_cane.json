@@ -4,6 +4,10 @@
     "wet-sand:wet_sand",
     "wet-sand:soaked_sand",
     "wet-sand:wet_red_sand",
-    "wet-sand:soaked_red_sand"
+    "wet-sand:soaked_red_sand",
+    "wet-sand:wet_shorestone",
+    "wet-sand:soaked_shorestone",
+    "wet-sand:wet_barnacle_shorestone",
+    "wet-sand:soaked_barnacle_shorestone"
   ]
 }

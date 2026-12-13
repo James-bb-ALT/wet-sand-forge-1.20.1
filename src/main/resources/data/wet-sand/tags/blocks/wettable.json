@@ -8,6 +8,20 @@
     "minecraft:red_sand",
     "wet-sand:moist_red_sand",
     "wet-sand:wet_red_sand",
-    "wet-sand:soaked_red_sand"
+    "wet-sand:soaked_red_sand",
+    {
+      "id": "hybrid_aquatic:shorestone",
+      "required": false
+    },
+    "wet-sand:moist_shorestone",
+    "wet-sand:wet_shorestone",
+    "wet-sand:soaked_shorestone",
+    {
+      "id": "hybrid_aquatic:barnacle_shorestone",
+      "required": false
+    },
+    "wet-sand:moist_barnacle_shorestone",
+    "wet-sand:wet_barnacle_shorestone",
+    "wet-sand:soaked_barnacle_shorestone"
   ]
 }

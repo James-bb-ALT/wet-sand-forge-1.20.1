@@ -7,5 +7,11 @@
 	"block.wet-sand.soaked_suspicious_sand": "Arena sospechosa empapada",
 	"block.wet-sand.moist_red_sand": "Arena roja húmeda",
 	"block.wet-sand.wet_red_sand": "Arena roja mojada",
-	"block.wet-sand.soaked_red_sand": "Arena roja empapada"
+	"block.wet-sand.soaked_red_sand": "Arena roja empapada",
+	"block.wet-sand.moist_shorestone": "Piedra costera húmeda",
+	"block.wet-sand.wet_shorestone": "Piedra costera mojada",
+	"block.wet-sand.soaked_shorestone": "Piedra costera empapada",
+	"block.wet-sand.moist_barnacle_shorestone": "Piedra costera con percebes húmeda",
+	"block.wet-sand.wet_barnacle_shorestone": "Piedra costera con percebes mojada",
+	"block.wet-sand.soaked_barnacle_shorestone": "Piedra costera con percebes empapada"
 }

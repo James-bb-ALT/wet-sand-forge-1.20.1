@@ -7,5 +7,11 @@
 	"block.wet-sand.soaked_suspicious_sand": "Soaked suspicious sand",
 	"block.wet-sand.moist_red_sand": "Moist red sand",
 	"block.wet-sand.wet_red_sand": "Wet red sand",
-	"block.wet-sand.soaked_red_sand": "Soaked red sand"
+	"block.wet-sand.soaked_red_sand": "Soaked red sand",
+	"block.wet-sand.moist_shorestone": "Moist shorestone",
+	"block.wet-sand.wet_shorestone": "Wet shorestone",
+	"block.wet-sand.soaked_shorestone": "Soaked shorestone",
+	"block.wet-sand.moist_barnacle_shorestone": "Moist barnacle shorestone",
+	"block.wet-sand.wet_barnacle_shorestone": "Wet barnacle shorestone",
+	"block.wet-sand.soaked_barnacle_shorestone": "Soaked barnacle shorestone"
 }
