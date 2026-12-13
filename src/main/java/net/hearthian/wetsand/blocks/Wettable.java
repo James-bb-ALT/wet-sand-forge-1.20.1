@@ -33,6 +33,7 @@ public interface Wettable {
 
     ResourceLocation SHORESTONE_ID = new ResourceLocation("hybrid_aquatic", "shorestone");
     ResourceLocation BARNACLE_SHORESTONE_ID = new ResourceLocation("hybrid_aquatic", "barnacle_shorestone");
+    ResourceLocation PUDDLE_ID = new ResourceLocation("puddleflood", "puddle");
 
     Supplier<BiMap<Block, Block>> HUMIDITY_LEVEL_INCREASES = Suppliers.memoize(() -> {
         ImmutableBiMap.Builder<Block, Block> builder = ImmutableBiMap.<Block, Block>builder()
@@ -89,12 +90,22 @@ public interface Wettable {
         tickHumidityForLevel(getHumidityLevel(), state, level, pos);
     }
 
+    static boolean isPuddleBlock(BlockState state) {
+        return PUDDLE_ID.equals(ForgeRegistries.BLOCKS.getKey(state.getBlock()));
+    }
+
+    static boolean isWaterOrPuddle(ServerLevel level, BlockPos pos) {
+        return level.getFluidState(pos).is(Fluids.WATER)
+                || level.getFluidState(pos).is(Fluids.FLOWING_WATER)
+                || isPuddleBlock(level.getBlockState(pos));
+    }
+
     static Optional<BlockState> tryDrenchForLevel(HumidityLevel levelEnum, BlockState state, ServerLevel level, BlockPos pos) {
         int currentLevel = levelEnum.ordinal();
         AtomicInteger maxReachableHumidity = new AtomicInteger(0);
 
         BlockPos.findClosestMatch(pos, HUMIDITY_RANGE, HUMIDITY_RANGE, checkPos -> {
-            if (level.getFluidState(checkPos).is(Fluids.WATER) || level.getFluidState(checkPos).is(Fluids.FLOWING_WATER)) {
+            if (isWaterOrPuddle(level, checkPos)) {
                 int dist = getChebyshevDistance(checkPos, pos);
                 if (HUMIDITY_RANGE - currentLevel >= dist) {
                     maxReachableHumidity.set(HUMIDITY_RANGE - dist + 1);
@@ -106,7 +117,7 @@ public interface Wettable {
 
         for (Direction direction : Direction.values()) {
             BlockPos neighborPos = pos.relative(direction);
-            if (level.getFluidState(neighborPos).is(Fluids.WATER)) {
+            if (level.getFluidState(neighborPos).is(Fluids.WATER) || isPuddleBlock(level.getBlockState(neighborPos))) {
                 return getHumidityResult(state);
             }
 
@@ -116,6 +127,14 @@ public interface Wettable {
                 if (neighborLevel > currentLevel && currentLevel < maxReachableHumidity.get()) {
                     return getHumidityResult(state);
                 }
+            }
+        }
+
+        // Rain moistens exposed sand/shorestone at a slower rate than ocean/puddle water, up to WET.
+        if (currentLevel < HumidityLevel.WET.ordinal() && level.isRainingAt(pos.above())) {
+            int chanceDenominator = (currentLevel == HumidityLevel.UNAFFECTED.ordinal()) ? 4 : 8;
+            if (level.random.nextInt(chanceDenominator) == 0) {
+                return getHumidityResult(state);
             }
         }
 

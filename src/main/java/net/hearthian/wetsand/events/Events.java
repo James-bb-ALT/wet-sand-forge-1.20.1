@@ -12,11 +12,28 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import java.util.Optional;
 
 public class Events {
+    @SubscribeEvent
+    public static void onNeighborNotify(BlockEvent.NeighborNotifyEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (!Wettable.isPuddleBlock(event.getState())) {
+            return;
+        }
+
+        BlockPos belowPos = event.getPos().below();
+        BlockState belowState = serverLevel.getBlockState(belowPos);
+        if (Wettable.isUnaffectedWettableBlock(belowState.getBlock())) {
+            Wettable.getHumidityResult(belowState).ifPresent(newState -> serverLevel.setBlockAndUpdate(belowPos, newState));
+        }
+    }
+
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();

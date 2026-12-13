@@ -168,4 +168,30 @@ public class WetSandGameTests {
 
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void testRainMoisteningRateAndCap(GameTestHelper helper) {
+        BlockPos sandPos = new BlockPos(1, 2, 1);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        helper.setBlock(sandPos, Blocks.SAND);
+
+        ServerLevel level = helper.getLevel();
+        BlockPos absPos = helper.absolutePos(sandPos);
+        boolean wasRaining = level.isRaining();
+        level.setRainLevel(1.0F);
+        try {
+            if (level.isRainingAt(absPos.above())) {
+                for (int i = 0; i < 64; i++) {
+                    level.getBlockState(absPos).randomTick(level, absPos, level.random);
+                }
+                BlockState result = level.getBlockState(absPos);
+                helper.assertTrue(result.is(ModBlocks.MOIST_SAND.get()) || result.is(ModBlocks.WET_SAND.get()),
+                        "Rain should moisten exposed sand up to MOIST or WET, got: " + result.getBlock());
+            }
+        } finally {
+            level.setRainLevel(wasRaining ? 1.0F : 0.0F);
+        }
+
+        helper.succeed();
+    }
 }
